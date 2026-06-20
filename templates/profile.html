@@ -1,0 +1,55 @@
+{% extends 'dashboard.html' %}
+{% load crispy_forms_tags %}
+
+{% block patient_content %}
+<div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+    <h5 class="fw-bold mb-3 text-teal"><i class="fa-solid fa-address-card me-2"></i>My Health Profile</h5>
+    <p class="text-secondary small mb-4">Update your basic details and preventive care vital information below.</p>
+    
+    <form method="POST" class="row g-3">
+        {% csrf_token %}
+        
+        <!-- User Basic Details -->
+        <div class="col-md-6">
+            <label for="first_name" class="form-label fw-semibold text-secondary small">First Name</label>
+            <input type="text" name="first_name" id="first_name" class="form-control" value="{{ request.user.first_name }}">
+        </div>
+        <div class="col-md-6">
+            <label for="last_name" class="form-label fw-semibold text-secondary small">Last Name</label>
+            <input type="text" name="last_name" id="last_name" class="form-control" value="{{ request.user.last_name }}">
+        </div>
+        <div class="col-12">
+            <label for="email" class="form-label fw-semibold text-secondary small">Email Address</label>
+            <input type="email" name="email" id="email" class="form-control" value="{{ request.user.email }}" required>
+        </div>
+        
+        <hr class="my-4">
+        
+        <!-- Patient Specific Details -->
+        <div class="col-md-6">
+            {{ form.age|as_crispy_field }}
+        </div>
+        <div class="col-md-6">
+            {{ form.gender|as_crispy_field }}
+        </div>
+        <div class="col-md-6">
+            {{ form.blood_group|as_crispy_field }}
+        </div>
+        <div class="col-md-6">
+            {{ form.phone|as_crispy_field }}
+        </div>
+        <div class="col-12">
+            {{ form.address|as_crispy_field }}
+        </div>
+        <div class="col-12">
+            {{ form.emergency_contact|as_crispy_field }}
+        </div>
+        
+        <div class="col-12 mt-4">
+            <button type="submit" class="btn btn-teal rounded-pill px-4 shadow-sm">
+                Save Profile
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

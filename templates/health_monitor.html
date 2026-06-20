@@ -1,0 +1,214 @@
+{% extends 'dashboard.html' %}
+
+{% block patient_content %}
+<div class="card border-0 shadow-sm p-4 rounded-4 bg-white mb-4">
+    <h5 class="fw-bold mb-0 text-teal"><i class="fa-solid fa-chart-line me-2"></i>Health Analytics & Trends</h5>
+    <p class="text-secondary small mb-0">Visualize vital measurements over time to monitor preventive health progress.</p>
+</div>
+
+{% if records|length < 2 %}
+<div class="alert alert-info border-0 rounded-4 shadow-sm mb-4 p-3 d-flex align-items-center">
+    <i class="fa-solid fa-circle-info fs-4 me-3 text-teal"></i>
+    <div>
+        <h6 class="fw-bold mb-1 text-dark">Data Point Notice</h6>
+        <p class="mb-0 text-secondary small">You currently have <strong>{{ records|length }}</strong> health record(s) logged. Trend lines require at least <strong>2 records</strong> to plot correctly. Request your doctor to add more records for complete analytics.</p>
+    </div>
+</div>
+{% endif %}
+
+<div class="row g-4 mb-4">
+    <!-- Blood Pressure Trend Graph -->
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm p-4 bg-white rounded-4 h-100">
+            <h6 class="fw-bold text-teal mb-3"><i class="fa-solid fa-gauge me-1 text-info"></i> Blood Pressure Trend</h6>
+            <div style="position: relative; height: 260px;">
+                <canvas id="bpChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Blood Sugar Trend Graph -->
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm p-4 bg-white rounded-4 h-100">
+            <h6 class="fw-bold text-teal mb-3"><i class="fa-solid fa-droplet me-1 text-danger"></i> Blood Sugar (mg/dL)</h6>
+            <div style="position: relative; height: 260px;">
+                <canvas id="sugarChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Heart Rate Trend Graph -->
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm p-4 bg-white rounded-4 h-100">
+            <h6 class="fw-bold text-teal mb-3"><i class="fa-solid fa-heart-pulse me-1 text-warning"></i> Heart Rate (bpm)</h6>
+            <div style="position: relative; height: 260px;">
+                <canvas id="rateChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Weight Trend Graph -->
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm p-4 bg-white rounded-4 h-100">
+            <h6 class="fw-bold text-teal mb-3"><i class="fa-solid fa-weight-scale me-1 text-success"></i> Weight Trend (kg)</h6>
+            <div style="position: relative; height: 260px;">
+                <canvas id="weightChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Raw data logging table -->
+<div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+    <h6 class="fw-bold text-teal mb-3"><i class="fa-solid fa-list me-1"></i> Recorded Log History</h6>
+    {% if records %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>BP (systolic/diastolic)</th>
+                        <th>Sugar</th>
+                        <th>Weight</th>
+                        <th>Heart Rate</th>
+                        <th>Cholesterol</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in records %}
+                    <tr>
+                        <td class="fw-medium text-dark">{{ r.recorded_date }}</td>
+                        <td>{{ r.blood_pressure }} mmHg</td>
+                        <td>{{ r.blood_sugar }} mg/dL</td>
+                        <td>{{ r.weight }} kg</td>
+                        <td>{{ r.heart_rate }} bpm</td>
+                        <td>{{ r.cholesterol }} mg/dL</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-secondary small mb-0">No historical records saved.</p>
+    {% endif %}
+</div>
+
+<!-- Load Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Parse raw JSON vectors passed from Django views
+        const dates = {{ dates|safe }};
+        const sugars = {{ sugars|safe }};
+        const weights = {{ weights|safe }};
+        const rates = {{ rates|safe }};
+        const systolics = {{ systolics|safe }};
+        const diastolics = {{ diastolics|safe }};
+
+        // Helper config for visual scales
+        const gridConfig = {
+            grid: {
+                color: 'rgba(0, 0, 0, 0.04)',
+            }
+        };
+
+        // 1. Blood Pressure Chart
+        const bpCtx = document.getElementById('bpChart').getContext('2d');
+        new Chart(bpCtx, {
+            type: 'line',
+            data: {
+                labels: dates,
+                datasets: [
+                    {
+                        label: 'Systolic (mmHg)',
+                        data: systolics,
+                        borderColor: '#0dcaf0',
+                        backgroundColor: 'rgba(13, 202, 240, 0.05)',
+                        tension: 0.3,
+                        fill: true
+                    },
+                    {
+                        label: 'Diastolic (mmHg)',
+                        data: diastolics,
+                        borderColor: '#0d6efd',
+                        backgroundColor: 'rgba(13, 110, 253, 0.05)',
+                        tension: 0.3,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { x: gridConfig, y: gridConfig }
+            }
+        });
+
+        // 2. Sugar Level Chart
+        const sugarCtx = document.getElementById('sugarChart').getContext('2d');
+        new Chart(sugarCtx, {
+            type: 'line',
+            data: {
+                labels: dates,
+                datasets: [{
+                    label: 'Blood Sugar (mg/dL)',
+                    data: sugars,
+                    borderColor: '#dc3545',
+                    backgroundColor: 'rgba(220, 53, 69, 0.05)',
+                    tension: 0.3,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { x: gridConfig, y: gridConfig }
+            }
+        });
+
+        // 3. Heart Rate Chart
+        const rateCtx = document.getElementById('rateChart').getContext('2d');
+        new Chart(rateCtx, {
+            type: 'line',
+            data: {
+                labels: dates,
+                datasets: [{
+                    label: 'Pulse (bpm)',
+                    data: rates,
+                    borderColor: '#ffc107',
+                    backgroundColor: 'rgba(255, 193, 7, 0.05)',
+                    tension: 0.3,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { x: gridConfig, y: gridConfig }
+            }
+        });
+
+        // 4. Weight Chart
+        const weightCtx = document.getElementById('weightChart').getContext('2d');
+        new Chart(weightCtx, {
+            type: 'line',
+            data: {
+                labels: dates,
+                datasets: [{
+                    label: 'Weight (kg)',
+                    data: weights,
+                    borderColor: '#198754',
+                    backgroundColor: 'rgba(25, 135, 84, 0.05)',
+                    tension: 0.3,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { x: gridConfig, y: gridConfig }
+            }
+        });
+    });
+</script>
+{% endblock %}

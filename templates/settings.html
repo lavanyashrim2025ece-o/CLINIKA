@@ -1,0 +1,21 @@
+{% extends 'dashboard.html' %}
+
+{% block patient_content %}
+<div class="card border-0 shadow-sm p-4 rounded-4 bg-white" style="max-width: 600px; margin: 0 auto;">
+    <h5 class="fw-bold mb-3 text-teal"><i class="fa-solid fa-gears me-2"></i>Account Settings</h5>
+    <p class="text-secondary small mb-4">Manage system preferences and profile parameters.</p>
+    
+    <div class="d-flex flex-column gap-3">
+        <div class="p-3 border rounded bg-light">
+            <h6 class="fw-bold text-dark"><i class="fa-regular fa-bell me-2 text-teal"></i>Notification Preferences</h6>
+            <p class="text-secondary small mb-0">System health monitoring alerts are sent to the dashboard. Email alerts are enabled by default.</p>
+        </div>
+        
+        <div class="p-3 border rounded bg-light">
+            <h6 class="fw-bold text-dark"><i class="fa-solid fa-lock me-2 text-teal"></i>Security Settings</h6>
+            <p class="text-secondary small mb-2">Password parameters are managed securely by the Django authentication modules.</p>
+            <span class="text-teal small fw-semibold">Password Reset: Contact the administrator to update credentials.</span>
+        </div>
+    </div>
+</div>
+{% endblock %}

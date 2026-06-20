@@ -1,0 +1,149 @@
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family:'Outfit', sans-serif;
+}
+
+body{
+    background:#eef4fb;
+    color:#1f2a3c;
+}
+
+a{
+    text-decoration:none;
+}
+
+.navbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:20px 8%;
+    background:white;
+    box-shadow:0 24px 80px rgba(15, 118, 110, 0.08);
+}
+
+.hero{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:80px 8%;
+    min-height:calc(100vh - 100px);
+    background: linear-gradient(180deg, #f4fbfb 0%, #eef4fb 100%);
+}
+
+.hero-text{
+    width:55%;
+}
+
+.hero-text h1{
+    font-size:4.5rem;
+    line-height:1.05;
+    margin-bottom:1.5rem;
+    color:#13233c;
+}
+
+.hero-text p{
+    font-size:1.05rem;
+    margin-bottom:2rem;
+    color:#4b5563;
+}
+
+.hero-image img{
+    width:100%;
+    max-width:560px;
+    border-radius:30px;
+    box-shadow:0 40px 90px rgba(13,148,136,0.12);
+}
+
+.btn,
+.btn-teal{
+    background:#0d9488;
+    color:#ffffff;
+    border:none;
+    padding:12px 25px;
+    border-radius:16px;
+    transition: all 0.25s ease;
+}
+
+.btn:hover,
+.btn-teal:hover{
+    background:#0f766e;
+    transform: translateY(-1px);
+}
+
+.btn-outline-teal{
+    color:#0d9488;
+    border:1px solid #0d9488;
+    background:#ffffff;
+}
+
+.btn-outline-teal:hover{
+    color:#ffffff;
+    background:#0d9488;
+}
+
+.features{
+    padding:5rem 8%;
+}
+
+.features .card{
+    padding:0;
+    border-radius:28px;
+}
+
+.feature-card{
+    background: #f8f9fa;
+    padding: 2rem 1.75rem 1.75rem;
+    border-radius: 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    width: 100%;
+}
+
+.feature-card-body{
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+}
+
+.feature-oval-icon{
+    width: 100px;
+    height: 180px;
+    background: #0d9488;
+    border-radius: 120px;
+    position: relative;
+}
+
+.feature-oval-highlight{
+    width: 72px;
+    height: 55px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    margin-bottom: 12px;
+}
+
+.feature-icon{
+    font-size: 32px;
+}
+
+.feature-title{
+    font-size: 1.2rem;
+    line-height: 1.3;
+    max-width: 220px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.feature-desc{
+    font-size: 0.95rem;
+    color: #6c757d;
+}
+
+@media (max-width: 991.98px) {
+    .feature-card{
+        padding: 1.75rem 1.5rem 1.5rem;
+    }
+}

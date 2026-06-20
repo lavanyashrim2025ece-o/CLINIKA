@@ -1,0 +1,97 @@
+{% extends 'dashboard.html' %}
+{% load crispy_forms_tags %}
+
+{% block patient_content %}
+<div class="row g-4">
+    {% if request.user.role == 'patient' %}
+        <!-- Patient: Book Appointment -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                <h5 class="fw-bold mb-3 text-teal"><i class="fa-solid fa-calendar-plus me-2"></i>Book Appointment</h5>
+                <p class="text-secondary small mb-4">Request a consultation with your preferred physician.</p>
+                
+                <form method="POST" action="{% url 'book_appointment' %}">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    <button type="submit" class="btn btn-teal w-100 rounded-pill mt-3 shadow-sm">
+                        <i class="fa-solid fa-check me-1"></i> Book Appointment
+                    </button>
+                </form>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Appointments History List -->
+    <div class="col-lg-{% if request.user.role == 'patient' %}8{% else %}12{% endif %}">
+        <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+            <h5 class="fw-bold mb-3 text-teal"><i class="fa-solid fa-calendar-check me-2"></i>Appointments Schedule</h5>
+            <p class="text-secondary small mb-4">
+                {% if request.user.role == 'doctor' %}
+                    List of patient requests. Mark approval to confirm consultations.
+                {% else %}
+                    View your upcoming consultations and request status logs.
+                {% endif %}
+            </p>
+            
+            {% if appointments %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>{% if request.user.role == 'doctor' %}Patient{% else %}Doctor{% endif %}</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for appt in appointments %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold text-dark">
+                                        {% if request.user.role == 'doctor' %}
+                                            <i class="fa-solid fa-user-injured me-2 text-secondary"></i>{{ appt.patient }}
+                                        {% else %}
+                                            <i class="fa-solid fa-user-doctor me-2 text-teal"></i>{{ appt.doctor }}
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td>{{ appt.appointment_date }}</td>
+                                <td>{{ appt.appointment_time }}</td>
+                                <td>
+                                    <span class="badge {% if appt.status == 'approved' %}bg-success{% elif appt.status == 'pending' %}bg-warning text-dark{% else %}bg-danger{% endif %} bg-opacity-10 text-{% if appt.status == 'approved' %}success{% elif appt.status == 'pending' %}warning{% else %}danger{% endif %} text-uppercase small">
+                                        {{ appt.status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if appt.status != 'cancelled' %}
+                                        <div class="d-flex gap-2">
+                                            {% if request.user.role == 'doctor' and appt.status == 'pending' %}
+                                                <a href="{% url 'approve_appointment' appt.id %}" class="btn btn-success btn-sm rounded-pill px-3">
+                                                    <i class="fa-solid fa-check"></i> Approve
+                                                </a>
+                                            {% endif %}
+                                            <a href="{% url 'cancel_appointment' appt.id %}" class="btn btn-outline-danger btn-sm rounded-pill px-3" onclick="return confirm('Cancel this appointment?');">
+                                                <i class="fa-solid fa-xmark"></i> Cancel
+                                            </a>
+                                        </div>
+                                    {% else %}
+                                        <span class="text-muted small">No actions</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fa-solid fa-calendar-xmark text-muted mb-3" style="font-size: 50px;"></i>
+                    <p class="text-secondary mb-0">No appointments scheduled.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

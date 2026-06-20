@@ -1,0 +1,24 @@
+{% extends 'dashboard.html' %}
+{% load crispy_forms_tags %}
+
+{% block patient_content %}
+<div class="card border-0 shadow-sm p-4 rounded-4 bg-white" style="max-width: 600px; margin: 0 auto;">
+    <h5 class="fw-bold mb-3 text-teal"><i class="fa-solid fa-file-medical me-2"></i>Log Vitals Record</h5>
+    <p class="text-secondary small mb-4">Input current biometric numbers. System metrics automatically analyze stats for high-risk signs.</p>
+    
+    <form method="POST">
+        {% csrf_token %}
+        
+        {{ form|crispy }}
+        
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-teal rounded-pill px-4 shadow-sm">
+                Save Record
+            </button>
+            <a href="{% url 'records' %}" class="btn btn-outline-secondary rounded-pill px-4">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

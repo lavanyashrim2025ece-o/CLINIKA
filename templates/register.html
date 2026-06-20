@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% load static %}
+
+{% block content %}
+<div class="auth-container d-flex justify-content-center align-items-center py-5" style="min-height: 100vh; background-color: #f0f4f8;">
+    <div class="card border-0 shadow-lg p-5 rounded-4" style="max-width: 480px; width: 100%; background: white;">
+        <div class="text-center mb-4">
+            <a class="navbar-brand fs-3 fw-bold text-teal" href="{% url 'home' %}">
+                <i class="fa-solid fa-heart-pulse me-2 text-teal"></i>Clinika
+            </a>
+            <h4 class="fw-bold mt-3 text-dark">Create Account</h4>
+            <p class="text-secondary small">Begin your preventive health journey today</p>
+        </div>
+        
+        <form method="POST">
+            {% csrf_token %}
+            
+            {{ form|crispy }}
+            
+            <button type="submit" class="btn btn-teal w-100 py-2.5 rounded-3 fw-medium shadow-sm mt-3 mb-3">
+                Register
+            </button>
+            
+            <p class="text-center text-secondary small mb-0">
+                Already registered? <a href="{% url 'login' %}" class="text-teal fw-medium">Sign In</a>
+            </p>
+        </form>
+    </div>
+</div>
+{% endblock %}

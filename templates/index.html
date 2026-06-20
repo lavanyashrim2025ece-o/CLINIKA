@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<header class="navbar navbar-expand-lg navbar-light bg-white border-bottom py-3">
+    <div class="container">
+        <a class="navbar-brand fs-3" href="{% url 'home' %}">
+            <i class="fa-solid fa-heart-pulse me-2 text-teal"></i>Clinika
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+            <ul class="navbar-nav align-items-center gap-3">
+                <li class="nav-item"><a class="nav-link active fw-medium" href="#">Home</a></li>
+                <li class="nav-item"><a class="nav-link fw-medium" href="#">Preventive Care</a></li>
+                <li class="nav-item"><a class="nav-link fw-medium" href="#">Services</a></li>
+                <li class="nav-item"><a class="nav-link fw-medium" href="#">Contact</a></li>
+                
+                {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a href="{% url 'dashboard' %}" class="btn btn-teal px-4 rounded-pill">
+                            Go to Dashboard
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a href="{% url 'login' %}" class="btn btn-outline-teal px-4 rounded-pill">
+                            Login
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{% url 'register' %}" class="btn btn-teal px-4 rounded-pill">
+                            Register
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</header>
+
+<section class="hero py-5 bg-white">
+    <div class="container">
+        <div class="row align-items-center py-5">
+            <div class="col-lg-6">
+                <span class="badge bg-light text-teal mb-3 px-3 py-2 fs-6 rounded-pill border">PREVENTIVE FIRST HEALTHCARE</span>
+                <h1 class="display-4 fw-bold text-dark mb-4">
+                    Take Charge of Your Health <span class="text-teal">Before</span> Illness Occurs
+                </h1>
+                <p class="lead text-secondary mb-4">
+                    Clinika is a proactive healthcare management system designed to monitor your health trends, centralize medical files, and send real-time alerts so you stay ahead of potential health risks.
+                </p>
+                <div class="d-flex gap-3">
+                    <a href="{% url 'register' %}" class="btn btn-teal btn-lg px-4 rounded-pill shadow">
+                        Get Started Free
+                    </a>
+                    <a href="#" class="btn btn-outline-secondary btn-lg px-4 rounded-pill">
+                        Learn More
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center mt-5 mt-lg-0">
+                <img src="https://img.freepik.com/free-vector/doctor-character-background_1270-84.jpg" alt="Doctor Illustration" class="img-fluid rounded-4 shadow-sm" style="max-height: 400px; object-fit: cover;">
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5" style="background: #eef4fb;">
+    <div class="container">
+        <div class="row align-items-center gy-4">
+            <div class="col-lg-6">
+                <div class="rounded-4 p-5" style="background: #0d9488; color: #ffffff;">
+                    <h2 class="fw-bold mb-3">Bring your health data together.</h2>
+                    <p class="mb-4" style="color: rgba(255,255,255,0.9);">
+                        Clinika makes it easy to track symptoms, store reports, and get alerts so you can focus on feeling your best.
+                    </p>
+                    <a href="{% url 'register' %}" class="btn btn-light btn-lg rounded-pill px-4">Join Clinika today</a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="rounded-4 p-4 text-center shadow-sm" style="background: #ffffff;">
+                            <h3 class="fw-bold mb-2" style="color: #0d9488;">24/7</h3>
+                            <p class="mb-0 text-secondary small">Real-time monitoring and alerts.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="rounded-4 p-4 text-center shadow-sm" style="background: #ffffff;">
+                            <h3 class="fw-bold mb-2" style="color: #0d9488;">300+</h3>
+                            <p class="mb-0 text-secondary small">Trusted health metrics supported.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="rounded-4 p-4 text-center shadow-sm" style="background: #ffffff;">
+                            <h3 class="fw-bold mb-2" style="color: #0d9488;">Easy</h3>
+                            <p class="mb-0 text-secondary small">Simplified care tools for every user.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer class="bg-dark text-light py-4 border-top">
+    <div class="container text-center">
+        <p class="mb-0">&copy; 2026 Clinika Proactive Healthcare Management. All rights reserved.</p>
+    </div>
+</footer>
+{% endblock %}

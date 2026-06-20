@@ -1,0 +1,50 @@
+{% extends 'dashboard.html' %}
+
+{% block patient_content %}
+<div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+    <h5 class="fw-bold mb-3 text-teal"><i class="fa-solid fa-folder-open me-2"></i>Medical Reports</h5>
+    <p class="text-secondary small mb-4">View all your secure medical uploads, lab results, and clinical documents.</p>
+    
+    {% if reports %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Type</th>
+                        <th>Uploaded On</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in reports %}
+                    <tr>
+                        <td>
+                            <div class="fw-bold text-dark">
+                                <i class="fa-solid {% if r.report_type == 'pdf' %}fa-file-pdf text-danger{% elif r.report_type == 'prescription' %}fa-file-prescription text-info{% else %}fa-microscope text-success{% endif %} me-2"></i>{{ r.title }}
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary bg-opacity-10 text-secondary text-uppercase small">
+                                {{ r.get_report_type_display }}
+                            </span>
+                        </td>
+                        <td class="text-secondary small">{{ r.uploaded_at.date }}</td>
+                        <td>
+                            <a href="{% url 'download_report' r.id %}" class="btn btn-teal btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-cloud-arrow-down me-1"></i> Download
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fa-solid fa-file-circle-question text-muted mb-3" style="font-size: 50px;"></i>
+            <p class="text-secondary mb-0">No medical reports uploaded yet. Ask your doctor to upload your records.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

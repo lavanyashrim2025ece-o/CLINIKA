@@ -1,0 +1,74 @@
+{% extends 'dashboard.html' %}
+{% load crispy_forms_tags %}
+
+{% block patient_content %}
+<div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+            <h5 class="fw-bold mb-0 text-teal"><i class="fa-solid fa-notes-medical me-2"></i>My Health Records</h5>
+            <p class="text-secondary small mb-0">List of all logged blood pressure, blood sugar, weight, and heart readings.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap align-items-center">
+            <a href="{% url 'add_feedback' %}" class="btn btn-teal rounded-pill"><i class="fa-solid fa-comment-medical me-1"></i> Add Feedback</a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm p-4 rounded-4 bg-light mb-4">
+        <h5 class="fw-bold mb-3 text-teal"><i class="fa-solid fa-notes-medical me-2"></i>Add Health Record</h5>
+        <form method="POST" action="{% url 'add_record' %}">
+            {% csrf_token %}
+            {{ record_form|crispy }}
+            <div class="d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-teal rounded-pill px-4">Save Record</button>
+            </div>
+        </form>
+    </div>
+    
+    {% if records %}
+        <div class="table-responsive mt-3">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Recorded Date</th>
+                        <th>Blood Pressure</th>
+                        <th>Blood Sugar</th>
+                        <th>Weight (kg)</th>
+                        <th>Heart Rate</th>
+                        <th>Cholesterol</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td class="fw-bold text-dark">{{ record.recorded_date }}</td>
+                        <td>
+                            <span class="badge bg-teal text-white fs-6 fw-medium">{{ record.blood_pressure }}</span>
+                        </td>
+                        <td>
+                            <span class="badge {% if record.blood_sugar > 140 or record.blood_sugar < 70 %}bg-danger{% else %}bg-success{% endif %} bg-opacity-10 text-{% if record.blood_sugar > 140 or record.blood_sugar < 70 %}danger{% else %}success{% endif %} fs-6 fw-medium">
+                                {{ record.blood_sugar }} mg/dL
+                            </span>
+                        </td>
+                        <td>{{ record.weight }} kg</td>
+                        <td>{{ record.heart_rate }} bpm</td>
+                        <td>{{ record.cholesterol }} mg/dL</td>
+                    </tr>
+                    {% if record.notes %}
+                    <tr class="table-light">
+                        <td colspan="6" class="small text-secondary ps-4 py-2">
+                            <i class="fa-solid fa-quote-left me-2 text-teal"></i><strong>Notes:</strong> {{ record.notes }}
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fa-solid fa-folder-open text-muted mb-3" style="font-size: 50px;"></i>
+            <p class="text-secondary mb-0">No records found. Ask your doctor to add your next health record.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

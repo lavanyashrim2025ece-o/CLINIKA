@@ -1,0 +1,299 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row min-vh-100">
+        <!-- Sidebar Navigation -->
+        <nav class="col-md-3 col-lg-2 bg-dark text-white p-3 d-flex flex-column justify-content-between sidebar">
+            <div>
+                {% if request.user.role == 'doctor' %}
+                <a href="{% url 'doctor_dashboard' %}" class="d-flex align-items-center mb-4 text-white text-decoration-none">
+                    <span class="fs-4 fw-bold text-teal"><i class="fa-solid fa-user-md me-2"></i>Clinika</span>
+                </a>
+                <hr>
+                <ul class="nav nav-pills flex-column mb-auto">
+                    <li class="nav-item mb-2">
+                        <a href="{% url 'doctor_dashboard' %}" class="nav-link text-white d-flex align-items-center {% if request.resolver_match.url_name == 'doctor_dashboard' or request.resolver_match.url_name == 'patient_detail' %}bg-teal active{% endif %}">
+                            <i class="fa-solid fa-users me-2"></i> Patients Directory
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a href="{% url 'appointments' %}" class="nav-link text-white d-flex align-items-center {% if request.resolver_match.url_name == 'appointments' %}bg-teal active{% endif %}">
+                            <i class="fa-solid fa-calendar-check me-2"></i> Consultations
+                        </a>
+                    </li>
+                </ul>
+                {% else %}
+                <a href="{% url 'dashboard' %}" class="d-flex align-items-center mb-4 text-white text-decoration-none">
+                    <span class="fs-4 fw-bold text-teal"><i class="fa-solid fa-heart-pulse me-2"></i>Clinika</span>
+                </a>
+                <hr>
+                <ul class="nav nav-pills flex-column mb-auto">
+                    <li class="nav-item mb-2">
+                        <a href="{% url 'dashboard' %}" class="nav-link text-white d-flex align-items-center {% if request.resolver_match.url_name == 'dashboard' %}bg-teal active{% endif %}">
+                            <i class="fa-solid fa-house me-2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a href="{% url 'profile' %}" class="nav-link text-white d-flex align-items-center {% if request.resolver_match.url_name == 'profile' %}bg-teal active{% endif %}">
+                            <i class="fa-solid fa-user me-2"></i> Profile
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a href="{% url 'records' %}" class="nav-link text-white d-flex align-items-center {% if request.resolver_match.url_name == 'records' or request.resolver_match.url_name == 'add_record' %}bg-teal active{% endif %}">
+                            <i class="fa-solid fa-notes-medical me-2"></i> Health Records
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a href="{% url 'reports' %}" class="nav-link text-white d-flex align-items-center {% if request.resolver_match.url_name == 'reports' %}bg-teal active{% endif %}">
+                            <i class="fa-solid fa-file-medical me-2"></i> Medical Reports
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a href="{% url 'appointments' %}" class="nav-link text-white d-flex align-items-center {% if request.resolver_match.url_name == 'appointments' %}bg-teal active{% endif %}">
+                            <i class="fa-solid fa-calendar-check me-2"></i> Appointments
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a href="{% url 'reminders' %}" class="nav-link text-white d-flex align-items-center {% if request.resolver_match.url_name == 'reminders' %}bg-teal active{% endif %}">
+                            <i class="fa-solid fa-clock me-2"></i> Reminders
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a href="{% url 'health_monitor' %}" class="nav-link text-white d-flex align-items-center {% if request.resolver_match.url_name == 'health_monitor' %}bg-teal active{% endif %}">
+                            <i class="fa-solid fa-chart-line me-2"></i> Analytics
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a href="{% url 'alerts' %}" class="nav-link text-white d-flex align-items-center {% if request.resolver_match.url_name == 'alerts' %}bg-teal active{% endif %}">
+                            <i class="fa-solid fa-triangle-exclamation me-2"></i> Alerts
+                            {% if request.user.patient and request.user.patient.alerts.exists %}
+                                <span class="badge bg-danger ms-auto">{{ request.user.patient.alerts.count }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                </ul>
+                {% endif %}
+            </div>
+            <div>
+                <hr>
+                <a href="{% url 'logout' %}" class="nav-link text-white d-flex align-items-center">
+                    <i class="fa-solid fa-right-from-bracket me-2 text-danger"></i> Logout
+                </a>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4 content">
+            <header class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+                <div>
+                    <h1 class="h2 mb-0">Welcome, {{ request.user.first_name|default:request.user.username }}</h1>
+                    <p class="text-secondary small mb-0">
+                        {% if request.user.role == 'doctor' %}
+                            Preventive Care Role: Physician (Doctor)
+                        {% elif request.user.role == 'admin' or request.user.is_superuser %}
+                            Preventive Care Role: Administrator
+                        {% else %}
+                            Preventive Care Role: Patient
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="d-flex gap-2">
+                    {% if patient %}
+                        <a href="{% url 'download_pdf' patient.id %}" class="btn btn-teal rounded-pill shadow-sm"><i class="fa-solid fa-file-pdf me-1"></i> Download PDF Summary</a>
+                    {% elif request.user.patient %}
+                        <a href="{% url 'download_pdf' request.user.patient.id %}" class="btn btn-teal rounded-pill shadow-sm"><i class="fa-solid fa-file-pdf me-1"></i> Download PDF Summary</a>
+                    {% endif %}
+                </div>
+            </header>
+
+            {% block patient_content %}
+            <!-- Default Dashboard View -->
+            <div class="row g-4 mb-4">
+                <!-- Heart Rate -->
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm p-4 rounded-4 bg-white stat-card">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-secondary fw-semibold">Heart Rate</span>
+                            <span class="text-danger fs-4"><i class="fa-solid fa-heart-pulse"></i></span>
+                        </div>
+                        <h2 class="fw-bold mb-1">{% if latest_record %}{{ latest_record.heart_rate }}{% else %}--{% endif %} <span class="fs-6 text-muted">bpm</span></h2>
+                        <span class="badge {% if latest_record.heart_rate > 100 or latest_record.heart_rate < 60 %}bg-danger{% else %}bg-success{% endif %} bg-opacity-10 text-{% if latest_record.heart_rate > 100 or latest_record.heart_rate < 60 %}danger{% else %}success{% endif %}">
+                            {% if latest_record.heart_rate > 100 %}Elevated{% elif latest_record.heart_rate < 60 %}Low{% else %}Safe Range{% endif %}
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- Blood Pressure -->
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm p-4 rounded-4 bg-white stat-card">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-secondary fw-semibold">Blood Pressure</span>
+                            <span class="text-info fs-4"><i class="fa-solid fa-gauge"></i></span>
+                        </div>
+                        <h2 class="fw-bold mb-1">{% if latest_record %}{{ latest_record.blood_pressure }}{% else %}--{% endif %} <span class="fs-6 text-muted">mmHg</span></h2>
+                        <span class="badge bg-success bg-opacity-10 text-success">Healthy BP</span>
+                    </div>
+                </div>
+
+                <!-- Blood Sugar -->
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm p-4 rounded-4 bg-white stat-card">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-secondary fw-semibold">Blood Sugar</span>
+                            <span class="text-warning fs-4"><i class="fa-solid fa-droplet"></i></span>
+                        </div>
+                        <h2 class="fw-bold mb-1">{% if latest_record %}{{ latest_record.blood_sugar }}{% else %}--{% endif %} <span class="fs-6 text-muted">mg/dL</span></h2>
+                        <span class="badge {% if latest_record.blood_sugar > 140 %}bg-danger{% else %}bg-success{% endif %} bg-opacity-10 text-{% if latest_record.blood_sugar > 140 %}danger{% else %}success{% endif %}">
+                            {% if latest_record.blood_sugar > 140 %}Elevated{% else %}Normal{% endif %}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Weight -->
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm p-4 rounded-4 bg-white stat-card">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-secondary fw-semibold">Weight</span>
+                            <span class="text-success fs-4"><i class="fa-solid fa-weight-scale"></i></span>
+                        </div>
+                        <h2 class="fw-bold mb-1">{% if latest_record %}{{ latest_record.weight }}{% else %}--{% endif %} <span class="fs-6 text-muted">kg</span></h2>
+                        <span class="badge bg-secondary bg-opacity-10 text-secondary">Last Updated</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Alerts & Recommendations -->
+                <div class="col-lg-8">
+                    <!-- Critical Health Monitor Alerts -->
+                    <div class="card border-0 shadow-sm p-4 rounded-4 bg-white mb-4">
+                        <h5 class="fw-bold mb-3 text-teal"><i class="fa-solid fa-triangle-exclamation me-2"></i>Critical Health Alerts</h5>
+                        {% if alerts %}
+                            <div class="d-flex flex-column gap-2">
+                                {% for alert in alerts %}
+                                <div class="alert alert-danger border-0 mb-0 d-flex align-items-center">
+                                    <i class="fa-solid fa-circle-exclamation me-2"></i>
+                                    <div>
+                                        <strong>{{ alert.created_at.date }}:</strong> {{ alert.alert_message }}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-muted mb-0 small">No health warnings currently triggered. Keep logging records regularly!</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Doctor Recommendations -->
+                    <div class="card border-0 shadow-sm p-4 rounded-4 bg-white mb-4">
+                        <h5 class="fw-bold mb-3 text-teal"><i class="fa-solid fa-user-doctor me-2"></i>Clinical Advice & Recommendations</h5>
+                        {% if recommendations %}
+                            <div class="list-group list-group-flush">
+                                {% for rec in recommendations %}
+                                <div class="list-group-item bg-transparent border-bottom px-0 py-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <h6 class="fw-bold mb-0 text-dark">{{ rec.doctor }}</h6>
+                                        <span class="text-secondary small">{{ rec.created_at.date }}</span>
+                                    </div>
+                                    <p class="text-secondary mb-0 small">{{ rec.message }}</p>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-muted mb-0 small">No physician recommendations logged yet.</p>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Recent Health Records -->
+                    <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold mb-0 text-teal"><i class="fa-solid fa-clock-history me-2"></i>Recent Health Logs</h5>
+                            <a href="{% url 'records' %}" class="btn btn-outline-teal btn-sm rounded-pill">View All</a>
+                        </div>
+                        {% if records %}
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Blood Pressure</th>
+                                            <th>Blood Sugar</th>
+                                            <th>Weight</th>
+                                            <th>Heart Rate</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for rec in records %}
+                                        <tr>
+                                            <td class="fw-medium">{{ rec.recorded_date }}</td>
+                                            <td>{{ rec.blood_pressure }} mmHg</td>
+                                            <td>{{ rec.blood_sugar }} mg/dL</td>
+                                            <td>{{ rec.weight }} kg</td>
+                                            <td>{{ rec.heart_rate }} bpm</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <p class="text-muted mb-0 small">No vital health records created yet. Ask your doctor to add new measurements when needed.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Right Widget Panel -->
+                <div class="col-lg-4">
+                    <!-- Medicine Reminder Scheduler -->
+                    <div class="card border-0 shadow-sm p-4 rounded-4 bg-white mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold mb-0 text-teal"><i class="fa-solid fa-pills me-2"></i>Medicines</h5>
+                            <a href="{% url 'reminders' %}" class="btn btn-outline-teal btn-sm rounded-pill"><i class="fa-solid fa-plus"></i></a>
+                        </div>
+                        {% if reminders %}
+                            <div class="d-flex flex-column gap-3">
+                                {% for rem in reminders %}
+                                <div class="d-flex align-items-center p-2 rounded border-start border-teal border-3 bg-light">
+                                    <div class="me-3 fs-3 text-teal"><i class="fa-solid fa-tablets"></i></div>
+                                    <div>
+                                        <h6 class="fw-bold mb-0">{{ rem.medicine_name }}</h6>
+                                        <span class="text-secondary small"><i class="fa-regular fa-clock me-1"></i>{{ rem.reminder_time }}</span>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-muted mb-0 small">No active medication reminders.</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Preventive Checkup Tasks -->
+                    <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold mb-0 text-teal"><i class="fa-solid fa-shield-halved me-2"></i>Checkups & Tests</h5>
+                            <a href="{% url 'reminders' %}" class="btn btn-outline-teal btn-sm rounded-pill"><i class="fa-solid fa-plus"></i></a>
+                        </div>
+                        {% if preventive %}
+                            <div class="d-flex flex-column gap-2">
+                                {% for task in preventive %}
+                                <div class="border rounded p-3 bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="badge bg-teal bg-opacity-10 text-teal text-uppercase small">{{ task.get_checkup_type_display }}</span>
+                                        <span class="text-secondary small">{{ task.due_date }}</span>
+                                    </div>
+                                    <h6 class="fw-bold mt-2 mb-0">{{ task.title }}</h6>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-muted mb-0 small">No pending preventive checkups scheduled.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endblock %}
+        </main>
+    </div>
+</div>
+{% endblock %}

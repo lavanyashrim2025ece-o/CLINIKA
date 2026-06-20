@@ -1,0 +1,27 @@
+{% extends 'dashboard.html' %}
+
+{% block patient_content %}
+<div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+    <h5 class="fw-bold mb-3 text-teal"><i class="fa-solid fa-bell me-2"></i>My Health Warning Alerts</h5>
+    <p class="text-secondary small mb-4">Warnings generated automatically by Clinika based on your recorded vitals (blood pressure, sugar levels, heart pulse, or significant weight variations).</p>
+    
+    {% if alerts %}
+        <div class="d-flex flex-column gap-3">
+            {% for alert in alerts %}
+            <div class="card border-0 bg-danger bg-opacity-10 border-start border-danger border-4 p-4 rounded-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge bg-danger text-uppercase small">Critical Alert</span>
+                    <span class="text-secondary small fw-medium"><i class="fa-regular fa-clock me-1"></i>{{ alert.created_at }}</span>
+                </div>
+                <p class="text-dark mb-0 fw-medium fs-6"><i class="fa-solid fa-triangle-exclamation text-danger me-2"></i>{{ alert.alert_message }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fa-solid fa-bell-slash text-muted mb-3" style="font-size: 50px;"></i>
+            <p class="text-secondary mb-0">No alerts have been generated. Your clinical biometrics are currently within normal thresholds!</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

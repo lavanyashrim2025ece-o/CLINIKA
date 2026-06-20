@@ -1,0 +1,17 @@
+{% extends 'dashboard.html' %}
+{% load crispy_forms_tags %}
+
+{% block patient_content %}
+<div class="card border-0 shadow-sm p-4 rounded-4 bg-white mx-auto" style="max-width: 700px;">
+    <h5 class="fw-bold mb-3 text-teal"><i class="fa-solid fa-comment-medical me-2"></i>Send Feedback</h5>
+    <p class="text-secondary small mb-4">Share feedback about your experiences, health record clarity, or care suggestions.</p>
+    <form method="POST">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-teal rounded-pill px-4">Submit Feedback</button>
+            <a href="{% url 'records' %}" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

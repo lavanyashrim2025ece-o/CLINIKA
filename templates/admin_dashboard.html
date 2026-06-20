@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row min-vh-100">
+        <!-- Admin Sidebar Navigation -->
+        <nav class="col-md-3 col-lg-2 bg-dark text-white p-3 d-flex flex-column justify-content-between sidebar">
+            <div>
+                <a href="{% url 'admin_dashboard' %}" class="d-flex align-items-center mb-4 text-white text-decoration-none">
+                    <span class="fs-4 fw-bold text-teal"><i class="fa-solid fa-user-shield me-2"></i>Clinika</span>
+                </a>
+                <hr>
+                <ul class="nav nav-pills flex-column mb-auto">
+                    <li class="nav-item mb-2">
+                        <a href="{% url 'admin_dashboard' %}" class="nav-link text-white d-flex align-items-center {% if request.resolver_match.url_name == 'admin_dashboard' %}bg-teal active{% endif %}">
+                            <i class="fa-solid fa-chart-pie me-2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a href="/admin/" class="nav-link text-white d-flex align-items-center" target="_blank">
+                            <i class="fa-solid fa-lock me-2 text-warning"></i> Admin Panel
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div>
+                <hr>
+                <a href="{% url 'logout' %}" class="nav-link text-white d-flex align-items-center">
+                    <i class="fa-solid fa-right-from-bracket me-2 text-danger"></i> Logout
+                </a>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4 content">
+            <header class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+                <div>
+                    <h1 class="h2 mb-0">System Overview & Analytics</h1>
+                    <p class="text-secondary small mb-0">Preventive Care Role: Administrator</p>
+                </div>
+            </header>
+
+            <!-- Stat Counters Row -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm p-4 bg-white rounded-4 stat-card">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-secondary fw-semibold">Patients</span>
+                            <span class="text-teal fs-3"><i class="fa-solid fa-user-injured"></i></span>
+                        </div>
+                        <h2 class="fw-bold mb-0">{{ patients_count }}</h2>
+                    </div>
+                </div>
+                
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm p-4 bg-white rounded-4 stat-card">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-secondary fw-semibold">Doctors</span>
+                            <span class="text-info fs-3"><i class="fa-solid fa-user-doctor"></i></span>
+                        </div>
+                        <h2 class="fw-bold mb-0">{{ doctors_count }}</h2>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm p-4 bg-white rounded-4 stat-card">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-secondary fw-semibold">Health Logs</span>
+                            <span class="text-warning fs-3"><i class="fa-solid fa-notes-medical"></i></span>
+                        </div>
+                        <h2 class="fw-bold mb-0">{{ records_count }}</h2>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card border-0 shadow-sm p-4 bg-white rounded-4 stat-card">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-secondary fw-semibold">Appointments</span>
+                            <span class="text-success fs-3"><i class="fa-solid fa-calendar-check"></i></span>
+                        </div>
+                        <h2 class="fw-bold mb-0">{{ appointments_count }}</h2>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Users Section -->
+            <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0 text-teal"><i class="fa-solid fa-clock-history me-2"></i>Recent User Signups</h5>
+                    <a href="/admin/healthcare/user/" class="btn btn-outline-teal btn-sm rounded-pill" target="_blank">Manage Users</a>
+                </div>
+                {% if recent_users %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Date Joined</th>
+                                    <th>Staff Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for u in recent_users %}
+                                <tr>
+                                    <td class="fw-bold text-dark">{{ u.username }}</td>
+                                    <td>{{ u.email|default:"--" }}</td>
+                                    <td>
+                                        <span class="badge bg-{% if u.role == 'doctor' %}info{% elif u.role == 'admin' %}warning text-dark{% else %}teal text-white{% endif %} text-uppercase small px-2 py-1">
+                                            {{ u.role }}
+                                        </span>
+                                    </td>
+                                    <td class="text-secondary small">{{ u.date_joined }}</td>
+                                    <td>
+                                        {% if u.is_staff %}
+                                            <span class="text-success fw-bold"><i class="fa-solid fa-check"></i> Staff</span>
+                                        {% else %}
+                                            <span class="text-muted small">User</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-secondary small mb-0">No users found.</p>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

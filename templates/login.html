@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="auth-container d-flex justify-content-center align-items-center" style="min-height: 100vh; background-color: #f0f4f8;">
+    <div class="card border-0 shadow-lg p-5 rounded-4" style="max-width: 420px; width: 100%; background: white;">
+        <div class="text-center mb-4">
+            <a class="navbar-brand fs-3 fw-bold text-teal" href="{% url 'home' %}">
+                <i class="fa-solid fa-heart-pulse me-2 text-teal"></i>Clinika
+            </a>
+            <h4 class="fw-bold mt-3 text-dark">Welcome Back</h4>
+            <p class="text-secondary small">Sign in to manage your health metrics proactively</p>
+        </div>
+        
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="mb-3">
+                <label for="username" class="form-label fw-medium small text-secondary">Username</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-regular fa-user"></i></span>
+                    <input type="text" name="username" id="username" class="form-control border-start-0 ps-0" placeholder="Enter username" required>
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <label for="password" class="form-label fw-medium small text-secondary">Password</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-lock"></i></span>
+                    <input type="password" name="password" id="password" class="form-control border-start-0 ps-0" placeholder="Enter password" required>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-teal w-100 py-2.5 rounded-3 fw-medium shadow-sm mb-3">
+                Sign In
+            </button>
+            
+            <p class="text-center text-secondary small mb-0">
+                New to Clinika? <a href="{% url 'register' %}" class="text-teal fw-medium">Create Account</a>
+            </p>
+        </form>
+    </div>
+</div>
+{% endblock %}

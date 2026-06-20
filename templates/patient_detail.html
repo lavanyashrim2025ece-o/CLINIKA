@@ -1,0 +1,367 @@
+{% extends 'doctor_dashboard.html' %}
+{% load crispy_forms_tags %}
+
+{% block doctor_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <a href="{% url 'doctor_dashboard' %}" class="btn btn-outline-secondary rounded-pill px-3"><i class="fa-solid fa-arrow-left me-1"></i> Back to Directory</a>
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="{% url 'toggle_risk' patient.id %}" class="btn btn-{% if patient.is_high_risk %}warning{% else %}danger{% endif %} rounded-pill px-3 shadow-sm">
+            <i class="fa-solid {% if patient.is_high_risk %}fa-shield{% else %}fa-triangle-exclamation{% endif %} me-1"></i>
+            {% if patient.is_high_risk %}Unmark High Risk{% else %}Mark High Risk{% endif %}
+        </a>
+        <!-- PDF download -->
+        <a href="{% url 'download_pdf' patient.id %}" class="btn btn-teal rounded-pill px-3 shadow-sm"><i class="fa-solid fa-file-pdf me-1"></i> Download PDF Summary</a>
+    </div>
+</div>
+
+<!-- Section 1: Demographics Card -->
+<div class="card border-0 shadow-sm p-4 rounded-4 bg-white mb-4">
+    <h5 class="fw-bold mb-4 text-teal"><i class="fa-solid fa-address-card me-2"></i>Patient Demographics</h5>
+    <div class="row g-4">
+        <div class="col-md-3">
+            <div class="small text-secondary d-block mb-2">Full Name</div>
+            <div class="fw-bold text-dark">{{ patient.user.get_full_name|default:patient.user.username }}</div>
+        </div>
+        <div class="col-md-3">
+            <div class="small text-secondary d-block mb-2">Age / Gender</div>
+            <div class="fw-bold text-dark">{{ patient.age|default:"--" }} Yrs / {{ patient.gender|default:"--" }}</div>
+        </div>
+        <div class="col-md-3">
+            <div class="small text-secondary d-block mb-2">Blood Group</div>
+            <div><span class="badge bg-light text-dark border fw-semibold">{{ patient.blood_group|default:"--" }}</span></div>
+        </div>
+        <div class="col-md-3">
+            <div class="small text-secondary d-block mb-2">Risk Status</div>
+            <div>
+                {% if patient.is_high_risk %}
+                    <span class="badge bg-danger text-uppercase fw-semibold px-2 py-1"><i class="fa-solid fa-triangle-exclamation me-1"></i>High Risk</span>
+                {% else %}
+                    <span class="badge bg-success text-uppercase fw-semibold px-2 py-1">Normal</span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="small text-secondary d-block mb-2">Phone</div>
+            <div class="fw-bold text-dark">{{ patient.phone|default:"--" }}</div>
+        </div>
+        <div class="col-md-3">
+            <div class="small text-secondary d-block mb-2">Emergency Contact</div>
+            <div class="fw-bold text-dark">{{ patient.emergency_contact|default:"--" }}</div>
+        </div>
+        <div class="col-md-6">
+            <div class="small text-secondary d-block mb-2">Address</div>
+            <div class="fw-bold text-dark">{{ patient.address|default:"--" }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Section 2: Health Trends & Analytics -->
+<div class="card border-0 shadow-sm p-4 rounded-4 bg-white mb-4">
+    <h5 class="fw-bold mb-4 text-teal"><i class="fa-solid fa-chart-line me-2"></i>Health Metrics Analytics</h5>
+    
+    {% if records|length < 2 %}
+    <div class="alert alert-info border-0 rounded-4 shadow-sm mb-4 p-3 d-flex align-items-center">
+        <i class="fa-solid fa-circle-info fs-4 me-3 text-teal"></i>
+        <div>
+            <h6 class="fw-bold mb-1 text-dark">Data Point Notice</h6>
+            <p class="mb-0 text-secondary small">This patient currently has only <strong>{{ records|length }}</strong> health record(s) logged. Trend lines require at least <strong>2 records</strong> to plot correctly.</p>
+        </div>
+    </div>
+    {% endif %}
+    
+    <div class="row g-4 mb-4">
+        <!-- BP Chart -->
+        <div class="col-md-6">
+            <h6 class="fw-bold text-secondary mb-2">Blood Pressure Trend</h6>
+            <div style="position: relative; height: 200px;">
+                <canvas id="bpChart"></canvas>
+            </div>
+        </div>
+        
+        <!-- Sugar Chart -->
+        <div class="col-md-6">
+            <h6 class="fw-bold text-secondary mb-2">Blood Sugar Level (mg/dL)</h6>
+            <div style="position: relative; height: 200px;">
+                <canvas id="sugarChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Heart Rate Chart -->
+        <div class="col-md-6">
+            <h6 class="fw-bold text-secondary mb-2">Pulse Rate (bpm)</h6>
+            <div style="position: relative; height: 200px;">
+                <canvas id="rateChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Weight Chart -->
+        <div class="col-md-6">
+            <h6 class="fw-bold text-secondary mb-2">Weight Trend (kg)</h6>
+            <div style="position: relative; height: 200px;">
+                <canvas id="weightChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Doctor recommendations & vitals table -->
+    <div class="col-lg-8">
+        <!-- Record history table -->
+        <div class="card border-0 shadow-sm p-4 rounded-4 bg-white mb-4">
+            <h5 class="fw-bold mb-3 text-teal"><i class="fa-solid fa-clock-history me-2"></i>Clinical Vital Logs</h5>
+            {% if records %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>BP (systolic/diastolic)</th>
+                                <th>Sugar</th>
+                                <th>Weight</th>
+                                <th>Heart Rate</th>
+                                <th>Cholesterol</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in records %}
+                            <tr>
+                                <td class="fw-bold text-dark">{{ r.recorded_date }}</td>
+                                <td>{{ r.blood_pressure }} mmHg</td>
+                                <td>{{ r.blood_sugar }} mg/dL</td>
+                                <td>{{ r.weight }} kg</td>
+                                <td>{{ r.heart_rate }} bpm</td>
+                                <td>{{ r.cholesterol }} mg/dL</td>
+                            </tr>
+                            {% if r.notes %}
+                            <tr class="table-light">
+                                <td colspan="6" class="small text-secondary ps-4 py-2">
+                                    <i class="fa-solid fa-quote-left me-2 text-teal"></i><strong>Notes:</strong> {{ r.notes }}
+                                </td>
+                            </tr>
+                            {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-secondary small mb-0">No biometric data recorded for this patient.</p>
+            {% endif %}
+        </div>
+
+        <!-- Medical files/reports uploads -->
+        <div class="card border-0 shadow-sm p-4 rounded-4 bg-white mb-4">
+            <h5 class="fw-bold mb-3 text-teal"><i class="fa-solid fa-file-medical me-2"></i>Medical Files & Reports</h5>
+            {% if reports %}
+                <div class="table-responsive mb-4">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Document Title</th>
+                                <th>Type</th>
+                                <th>Uploaded On</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in reports %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold text-dark">
+                                        <i class="fa-solid {% if r.report_type == 'pdf' %}fa-file-pdf text-danger{% elif r.report_type == 'prescription' %}fa-file-prescription text-info{% else %}fa-microscope text-success{% endif %} me-2"></i>{{ r.title }}
+                                    </div>
+                                </td>
+                                <td><span class="badge bg-secondary bg-opacity-10 text-secondary text-uppercase small">{{ r.get_report_type_display }}</span></td>
+                                <td class="small text-secondary">{{ r.uploaded_at.date }}</td>
+                                <td>
+                                    <a href="{% url 'download_report' r.id %}" class="btn btn-teal btn-sm rounded-pill px-3">
+                                        <i class="fa-solid fa-download"></i> Download
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-secondary small mb-4">No files uploaded yet.</p>
+            {% endif %}
+            
+            <!-- Upload form for doctor -->
+            <div class="border-top pt-4 mt-4">
+                <h6 class="fw-bold text-teal mb-3"><i class="fa-solid fa-file-arrow-up me-2"></i>Upload New Report</h6>
+                <form method="POST" action="{% url 'upload_patient_report' patient.id %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            {{ report_form.report_type }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ report_form.title }}
+                        </div>
+                        <div class="col-12">
+                            {{ report_form.file }}
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-success rounded-pill px-4 btn-sm">
+                                <i class="fa-solid fa-upload me-1"></i> Upload Report
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recommendations Form & History list -->
+    <div class="col-lg-4">
+        <!-- Add Recommendation -->
+        <div class="card border-0 shadow-sm p-4 rounded-4 bg-white mb-4">
+            <h5 class="fw-bold mb-3 text-teal"><i class="fa-solid fa-file-invoice-dollar me-2"></i>Add Recommendations</h5>
+            <form method="POST" action="{% url 'add_recommendation' patient.id %}">
+                {% csrf_token %}
+                {{ rec_form|crispy }}
+                <button type="submit" class="btn btn-teal w-100 rounded-pill mt-3 shadow-sm">
+                    <i class="fa-solid fa-check me-1"></i> Submit Advice
+                </button>
+            </form>
+        </div>
+
+        <!-- Recommendations History -->
+        <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+            <h5 class="fw-bold mb-3 text-teal"><i class="fa-solid fa-user-doctor me-2"></i>Clinical Advice Logs</h5>
+            {% if recommendations %}
+                <div class="d-flex flex-column gap-3">
+                    {% for rec in recommendations %}
+                    <div class="border rounded p-3 bg-light">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold text-dark small">{{ rec.doctor }}</span>
+                            <span class="text-secondary small">{{ rec.created_at.date }}</span>
+                        </div>
+                        <p class="text-secondary small mb-0">{{ rec.message }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-secondary small mb-0">No historical physician advice logs recorded.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Load Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Parse raw JSON vectors passed from Django views
+        const dates = {{ dates|safe }};
+        const sugars = {{ sugars|safe }};
+        const weights = {{ weights|safe }};
+        const rates = {{ rates|safe }};
+        const systolics = {{ systolics|safe }};
+        const diastolics = {{ diastolics|safe }};
+
+        const gridConfig = {
+            grid: { color: 'rgba(0, 0, 0, 0.04)' }
+        };
+
+        // 1. BP Chart
+        const bpCtx = document.getElementById('bpChart').getContext('2d');
+        new Chart(bpCtx, {
+            type: 'line',
+            data: {
+                labels: dates,
+                datasets: [
+                    {
+                        label: 'Systolic (mmHg)',
+                        data: systolics,
+                        borderColor: '#0dcaf0',
+                        backgroundColor: 'rgba(13, 202, 240, 0.05)',
+                        tension: 0.3,
+                        fill: true
+                    },
+                    {
+                        label: 'Diastolic (mmHg)',
+                        data: diastolics,
+                        borderColor: '#0d6efd',
+                        backgroundColor: 'rgba(13, 110, 253, 0.05)',
+                        tension: 0.3,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { x: gridConfig, y: gridConfig }
+            }
+        });
+
+        // 2. Sugar Chart
+        const sugarCtx = document.getElementById('sugarChart').getContext('2d');
+        new Chart(sugarCtx, {
+            type: 'line',
+            data: {
+                labels: dates,
+                datasets: [{
+                    label: 'Blood Sugar (mg/dL)',
+                    data: sugars,
+                    borderColor: '#dc3545',
+                    backgroundColor: 'rgba(220, 53, 69, 0.05)',
+                    tension: 0.3,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { x: gridConfig, y: gridConfig }
+            }
+        });
+
+        // 3. Heart Rate Chart
+        const rateCtx = document.getElementById('rateChart').getContext('2d');
+        new Chart(rateCtx, {
+            type: 'line',
+            data: {
+                labels: dates,
+                datasets: [{
+                    label: 'Pulse (bpm)',
+                    data: rates,
+                    borderColor: '#ffc107',
+                    backgroundColor: 'rgba(255, 193, 7, 0.05)',
+                    tension: 0.3,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { x: gridConfig, y: gridConfig }
+            }
+        });
+
+        // 4. Weight Chart
+        const weightCtx = document.getElementById('weightChart').getContext('2d');
+        new Chart(weightCtx, {
+            type: 'line',
+            data: {
+                labels: dates,
+                datasets: [{
+                    label: 'Weight (kg)',
+                    data: weights,
+                    borderColor: '#198754',
+                    backgroundColor: 'rgba(25, 135, 84, 0.05)',
+                    tension: 0.3,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { x: gridConfig, y: gridConfig }
+            }
+        });
+    });
+</script>
+{% endblock %}
